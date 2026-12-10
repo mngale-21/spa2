@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useRouter } from "next/navigation";
 import api from "../../../lib/api";
 import { saveSession } from "../../../lib/auth";
 
@@ -16,11 +16,10 @@ import { saveSession } from "../../../lib/auth";
  */
 export default function SsoAdminLoginPage() {
   const router = useRouter();
-  const params = useSearchParams();
   const [error, setError] = useState("");
 
   useEffect(() => {
-    const token = params.get("token");
+    const token = new URLSearchParams(window.location.search).get("token");
     if (!token) {
       setError("Kiungo hiki hakina token sahihi.");
       return;
