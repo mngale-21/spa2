@@ -79,7 +79,7 @@ services:
     region: frankfurt
     plan: free                 # badilisha kuwa "starter" ili email za activation/ukumbusho zitumwe
     rootDir: administration-system
-    buildCommand: npm install --include=dev && npx prisma generate && npx prisma db execute --schema prisma/schema.prisma --file admin-tables-only.sql && npx prisma db execute --schema prisma/schema.prisma --file plans-table.sql && npm run build
+    buildCommand: npm install --include=dev && npx prisma generate && npx prisma db execute --schema prisma/schema.prisma --file admin-tables-only.sql && npx prisma db execute --schema prisma/schema.prisma --file plans-table.sql && node prisma/bootstrap-admin.js && npm run build
     startCommand: npm start
     envVars:
       - key: NODE_VERSION

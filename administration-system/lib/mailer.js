@@ -15,6 +15,9 @@ function getTransporter() {
 }
 
 async function sendEmail({ to, subject, html, text }) {
+  if (process.env.GMAIL_SENDER) {
+    return require("./gmail").sendGmail({ to, subject, html, text });
+  }
   const transporter = getTransporter();
   const fromName = process.env.SMTP_FROM_NAME || "Salon SaaS Platform";
   const fromEmail = process.env.SMTP_FROM_EMAIL || process.env.SMTP_USER;

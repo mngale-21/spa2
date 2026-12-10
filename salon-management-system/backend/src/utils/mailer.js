@@ -21,7 +21,10 @@ const SMTP_USER = process.env.SMTP_USER;
 const SMTP_PASS = process.env.SMTP_PASS;
 const SMTP_FROM = process.env.SMTP_FROM || "Salon System <no-reply@salonsystem.local>";
 
-const isConfigured = Boolean(SMTP_HOST && SMTP_USER && SMTP_PASS);
+const useGmail = Boolean(process.env.GMAIL_SENDER);
+const isConfigured = useGmail
+  ? Boolean(process.env.GMAIL_CLIENT_ID && process.env.GMAIL_CLIENT_SECRET && process.env.GMAIL_REFRESH_TOKEN)
+  : Boolean(SMTP_HOST && SMTP_USER && SMTP_PASS);
 
 const transporter = isConfigured
   ? nodemailer.createTransport({
@@ -50,6 +53,10 @@ async function sendPasswordResetEmail({ to, firstName, resetUrl }) {
     <p style="color:#777;font-size:12px;">If you didn't request this, you can safely ignore this email — your password won't change.</p>
   `;
 
+  if (useGmail) {
+    await require("./gmail").sendGmail({ to, subject, text, html });
+    return { sent: true, devLogged: false };
+  }
   if (!isConfigured) {
     // Dev-mode fallback: no SMTP set up, so log the link instead of
     // failing outright — lets the whole flow be exercised locally.
